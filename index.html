@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>栄興商事 会員制プラットフォーム モックアップ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide-react@0.368.0/dist/lucide-react.js"></script>
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tab-active {
+            color: #16a34a; /* text-green-600 */
+            border-bottom: 2px solid #16a34a;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+<div id="app" class="max-w-md mx-auto min-h-screen bg-white shadow-lg">
+    <!-- Header -->
+    <header class="bg-white sticky top-0 z-10 shadow-sm">
+        <div class="flex items-center justify-between p-4">
+            <div class="flex items-center space-x-2">
+                <img src="https://placehold.co/40x40/22c55e/ffffff?text=栄" alt="ロゴ" class="rounded-full">
+                <h1 class="text-xl font-bold text-gray-800">栄興商事</h1>
+            </div>
+            <div id="notification-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bell text-gray-500"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content" class="p-4 pb-24">
+        <!-- Content will be injected here by JavaScript -->
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-gray-200 flex justify-around">
+        <button data-page="membership" class="nav-button flex-1 flex flex-col items-center justify-center p-3 text-sm text-gray-600">
+             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-square-2 mb-1"><path d="M18 21a6 6 0 0 0-12 0"/><circle cx="12" cy="11" r="4"/><rect width="18" height="18" x="3" y="3" rx="2"/></svg>
+            <span>会員証</span>
+        </button>
+        <button data-page="store" class="nav-button flex-1 flex flex-col items-center justify-center p-3 text-sm text-gray-600">
+             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-store mb-1"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7"/></svg>
+            <span>ストア</span>
+        </button>
+        <button data-page="mypage" class="nav-button flex-1 flex flex-col items-center justify-center p-3 text-sm text-gray-600">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-user-round mb-1"><path d="M18 20a6 6 0 0 0-12 0"/><circle cx="12" cy="10" r="4"/><circle cx="12" cy="12" r="10"/></svg>
+            <span>マイページ</span>
+        </button>
+    </nav>
+</div>
+
+<script>
+    const mainContent = document.getElementById('main-content');
+    const navButtons = document.querySelectorAll('.nav-button');
+
+    const pages = {
+        membership: `
+            <div class="space-y-6 animate-fade-in">
+                <h2 class="text-2xl font-bold text-gray-800">電子会員証</h2>
+                <div class="bg-gradient-to-br from-green-500 to-green-700 text-white rounded-xl shadow-lg p-6">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="text-sm opacity-80">MEMBER SINCE 2025</p>
+                            <p class="text-2xl font-bold tracking-wider">山田 太郎 様</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm font-semibold bg-white text-green-600 px-3 py-1 rounded-full">レギュラー会員</p>
+                        </div>
+                    </div>
+                    <div class="mt-6 text-center">
+                        <p class="text-sm opacity-80 mb-1">会員番号</p>
+                        <p class="text-lg font-mono tracking-widest">1234 5678 9012</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg p-6 text-center border">
+                    <p class="text-gray-600 mb-4">店頭でのお会計時にご提示ください</p>
+                    <div class="flex justify-center">
+                         <img src="https://placehold.co/200x200/ffffff/000000?text=QR" alt="QR Code" class="rounded-lg">
+                    </div>
+                </div>
+                 <div class="text-center">
+                    <button class="bg-green-600 text-white font-bold py-3 px-6 rounded-lg shadow-md hover:bg-green-700 transition-colors">
+                        会員特典を確認する
+                    </button>
+                </div>
+            </div>
+        `,
+        store: `
+            <div class="space-y-6 animate-fade-in">
+                <h2 class="text-2xl font-bold text-gray-800">オンラインストア</h2>
+                <!-- Search Bar -->
+                <div class="relative">
+                    <input type="text" placeholder="商品を探す" class="w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                </div>
+                
+                <!-- Category Tabs -->
+                <div>
+                    <div class="flex border-b">
+                        <button class="tab-button tab-active py-2 px-4 font-semibold">おすすめ</button>
+                        <button class="tab-button text-gray-500 py-2 px-4 font-semibold">お米</button>
+                        <button class="tab-button text-gray-500 py-2 px-4 font-semibold">野菜</button>
+                        <button class="tab-button text-gray-500 py-2 px-4 font-semibold">その他</button>
+                    </div>
+                </div>
+
+                <!-- Product List -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white border rounded-lg overflow-hidden shadow-sm">
+                        <img src="https://placehold.co/300x200/e2e8f0/94a3b8?text=新潟産コシヒカリ" alt="商品画像" class="w-full h-32 object-cover">
+                        <div class="p-3">
+                            <h3 class="font-bold text-gray-800">新潟産コシヒカリ 5kg</h3>
+                            <p class="text-sm text-gray-500 line-through">¥2,500</p>
+                            <p class="text-lg font-bold text-green-600">¥2,300 <span class="text-sm font-normal text-gray-600">(会員価格)</span></p>
+                        </div>
+                    </div>
+                    <div class="bg-white border rounded-lg overflow-hidden shadow-sm">
+                        <img src="https://placehold.co/300x200/e2e8f0/94a3b8?text=旬の野菜セット" alt="商品画像" class="w-full h-32 object-cover">
+                        <div class="p-3">
+                            <h3 class="font-bold text-gray-800">旬の野菜セット(5種)</h3>
+                            <p class="text-sm text-gray-500 line-through">¥1,800</p>
+                            <p class="text-lg font-bold text-green-600">¥1,650 <span class="text-sm font-normal text-gray-600">(会員価格)</span></p>
+                        </div>
+                    </div>
+                    <div class="bg-white border rounded-lg overflow-hidden shadow-sm">
+                        <img src="https://placehold.co/300x200/e2e8f0/94a3b8?text=朝採れトマト" alt="商品画像" class="w-full h-32 object-cover">
+                        <div class="p-3">
+                            <h3 class="font-bold text-gray-800">朝採れトマト 1kg</h3>
+                            <p class="text-sm text-gray-500 line-through">¥900</p>
+                            <p class="text-lg font-bold text-green-600">¥800 <span class="text-sm font-normal text-gray-600">(会員価格)</span></p>
+                        </div>
+                    </div>
+                    <div class="bg-white border rounded-lg overflow-hidden shadow-sm">
+                        <img src="https://placehold.co/300x200/e2e8f0/94a3b8?text=手作り味噌" alt="商品画像" class="w-full h-32 object-cover">
+                        <div class="p-3">
+                            <h3 class="font-bold text-gray-800">特製 手作り味噌 500g</h3>
+                             <p class="text-sm text-gray-500 line-through">¥1,200</p>
+                            <p class="text-lg font-bold text-green-600">¥1,000 <span class="text-sm font-normal text-gray-600">(会員価格)</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `,
+        mypage: `
+            <div class="space-y-6 animate-fade-in">
+                <h2 class="text-2xl font-bold text-gray-800">マイページ</h2>
+                <div class="bg-white rounded-lg border">
+                    <a href="#" class="flex items-center justify-between p-4 border-b hover:bg-gray-50">
+                        <div class="flex items-center space-x-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-cog text-gray-500"><circle cx="18" cy="15" r="3"/><circle cx="9" cy="7" r="4"/><path d="M2 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="m21.7 16.4-.9-.3"/><path d="m15.2 13.9-.9-.3"/><path d="m15.2 16.1.9-.3"/><path d="m21.7 13.6.9-.3"/><path d="m19.6 18.7.4.8"/><path d="m16.8 12.3.4.8"/><path d="m19.6 11.3-.4.8"/><path d="m16.8 17.7-.4.8"/></svg>
+                            <span>会員情報の確認・変更</span>
+                        </div>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right text-gray-400"><path d="m9 18 6-6-6-6"/></svg>
+                    </a>
+                     <a href="#" class="flex items-center justify-between p-4 border-b hover:bg-gray-50">
+                        <div class="flex items-center space-x-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-history text-gray-500"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+                            <span>購入履歴</span>
+                        </div>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right text-gray-400"><path d="m9 18 6-6-6-6"/></svg>
+                    </a>
+                     <a href="#" class="flex items-center justify-between p-4 border-b hover:bg-gray-50">
+                        <div class="flex items-center space-x-3">
+                           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-credit-card text-gray-500"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                            <span>お支払い方法</span>
+                        </div>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right text-gray-400"><path d="m9 18 6-6-6-6"/></svg>
+                    </a>
+                     <a href="#" class="flex items-center justify-between p-4 hover:bg-gray-50">
+                        <div class="flex items-center space-x-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-log-out text-gray-500"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                            <span>ログアウト</span>
+                        </div>
+                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right text-gray-400"><path d="m9 18 6-6-6-6"/></svg>
+                    </a>
+                </div>
+            </div>
+        `
+    };
+
+    function navigate(page) {
+        mainContent.innerHTML = pages[page];
+
+        navButtons.forEach(button => {
+            if (button.dataset.page === page) {
+                button.classList.add('text-green-600');
+            } else {
+                button.classList.remove('text-green-600');
+            }
+        });
+
+        // Add event listeners for elements within the new page content
+        if (page === 'store') {
+            const tabButtons = mainContent.querySelectorAll('.tab-button');
+            tabButtons.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabButtons.forEach(btn => btn.classList.remove('tab-active', 'text-gray-900'));
+                    tab.classList.add('tab-active', 'text-gray-900');
+                });
+            });
+        }
+    }
+
+    navButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            navigate(button.dataset.page);
+        });
+    });
+
+    // Initial page load
+    navigate('membership');
+
+    // Add a simple fade-in animation
+    const style = document.createElement('style');
+    style.innerHTML = `
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fade-in 0.3s ease-out forwards;
+        }
+    `;
+    document.head.appendChild(style);
+
+</script>
+</body>
+</html>
