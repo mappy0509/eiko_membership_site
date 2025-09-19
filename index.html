@@ -3,26 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>栄興商事 会員制プラットフォーム モックアップ</title>
+    <title>栄興商事 会員制プラットフォーム</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/lucide-react@0.368.0/dist/lucide-react.js"></script>
-    <!-- QRコード生成ライブラリを追加 -->
+    <!-- QRコード生成ライブラリ -->
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-    <style>
-        body {
-            font-family: 'Noto Sans JP', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .tab-active {
-            color: #16a34a; /* text-green-600 */
-            border-bottom: 2px solid #16a34a;
-        }
-        /* QRコードが中央に表示されるように調整 */
-        #qrcode > img {
-            margin: auto;
-        }
-    </style>
+    <!-- 外部CSSファイルを読み込み -->
+    <link rel="stylesheet" href="style.css">
 </head>
 <body class="bg-gray-50">
 
@@ -42,7 +29,14 @@
 
     <!-- Main Content -->
     <main id="main-content" class="p-4 pb-24">
-        <!-- Content will be injected here by JavaScript -->
+        <!-- ローディング表示 -->
+        <div id="loading" class="flex flex-col justify-center items-center h-64 text-center">
+            <svg class="animate-spin h-8 w-8 text-green-600 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <p class="text-gray-600">データを読み込んでいます...</p>
+        </div>
     </main>
 
     <!-- Bottom Navigation -->
@@ -56,246 +50,46 @@
             <span>ストア</span>
         </button>
         <button data-page="mypage" class="nav-button flex-1 flex flex-col items-center justify-center p-3 text-sm text-gray-600">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-user-round mb-1"><path d="M18 20a6 6 0 0 0-12 0"/><circle cx="12" cy="10" r="4"/><circle cx="12" cy="12" r="10"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-user-round mb-1"><path d="M18 20a6 6 0 0 0-12 0"/><circle cx="12" cy="10" r="4"/><circle cx="12"cy="12" r="10"/></svg>
             <span>マイページ</span>
         </button>
     </nav>
 </div>
 
-<script>
-    const mainContent = document.getElementById('main-content');
-    const navButtons = document.querySelectorAll('.nav-button');
-    let currentUser;
-
-    // --- 会員番号機能の実装 ---
+<!-- Firebase SDK を読み込み -->
+<script type="module">
+    // Firebaseのコア機能
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    // Firestoreデータベース
+    import { getFirestore } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    // 認証機能
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     
-    // 12桁のランダムな会員番号を生成する関数
-    function generateMemberNumber() {
-        let number = '';
-        for (let i = 0; i < 3; i++) {
-            number += Math.floor(1000 + Math.random() * 9000).toString();
-        }
-        // フォーマット: XXXX XXXX XXXX
-        return number.match(/.{1,4}/g).join(' ');
-    }
+    // これらの変数はプレビュー環境では自動的に設定されます
+    const firebaseConfig = typeof __firebase_config !== 'undefined' 
+        ? JSON.parse(__firebase_config)
+        // ローカルでテストする場合のダミー設定
+        : { apiKey: "DUMMY_API_KEY", authDomain: "DUMMY_AUTH_DOMAIN", projectId: "DUMMY_PROJECT_ID" };
 
-    // ユーザー情報を取得または新規作成する関数
-    function getOrGenerateUserData() {
-        // localStorageからデータを取得
-        const savedData = localStorage.getItem('eikoUserData');
-        if (savedData) {
-            return JSON.parse(savedData);
-        } else {
-            // データがない場合は新規作成
-            const newUser = {
-                name: "山田 太郎",
-                memberSince: new Date().getFullYear(),
-                rank: "レギュラー会員",
-                number: generateMemberNumber()
-            };
-            // localStorageに保存
-            localStorage.setItem('eikoUserData', JSON.stringify(newUser));
-            return newUser;
-        }
-    }
-    
-    // --- ページコンテンツの定義 ---
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
 
-    const pages = {
-        // 会員証ページを関数に変更し、ユーザー情報を引数で受け取る
-        membership: (user) => `
-            <div class="space-y-6 animate-fade-in">
-                <h2 class="text-2xl font-bold text-gray-800">電子会員証</h2>
-                <div class="bg-gradient-to-br from-green-500 to-green-700 text-white rounded-xl shadow-lg p-6">
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <p class="text-sm opacity-80">MEMBER SINCE ${user.memberSince}</p>
-                            <p class="text-2xl font-bold tracking-wider">${user.name} 様</p>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-sm font-semibold bg-white text-green-600 px-3 py-1 rounded-full">${user.rank}</p>
-                        </div>
-                    </div>
-                    <div class="mt-6 text-center">
-                        <p class="text-sm opacity-80 mb-1">会員番号</p>
-                        <p class="text-lg font-mono tracking-widest">${user.number}</p>
-                    </div>
-                </div>
-                <div class="bg-white rounded-lg p-6 text-center border">
-                    <p class="text-gray-600 mb-4">店頭でのお会計時にご提示ください</p>
-                    <!-- QRコードを表示するエリア -->
-                    <div id="qrcode" class="flex justify-center p-2 bg-white rounded-lg"></div>
-                </div>
-                 <div class="text-center">
-                    <button class="bg-green-600 text-white font-bold py-3 px-6 rounded-lg shadow-md hover:bg-green-700 transition-colors">
-                        会員特典を確認する
-                    </button>
-                </div>
-            </div>
-        `,
-        store: `
-            <div class="space-y-6 animate-fade-in">
-                <h2 class="text-2xl font-bold text-gray-800">オンラインストア</h2>
-                <!-- Search Bar -->
-                <div class="relative">
-                    <input type="text" placeholder="商品を探す" class="w-full pl-10 pr-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                </div>
-                
-                <!-- Category Tabs -->
-                <div>
-                    <div class="flex border-b">
-                        <button class="tab-button tab-active py-2 px-4 font-semibold">おすすめ</button>
-                        <button class="tab-button text-gray-500 py-2 px-4 font-semibold">お米</button>
-                        <button class="tab-button text-gray-500 py-2 px-4 font-semibold">野菜</button>
-                        <button class="tab-button text-gray-500 py-2 px-4 font-semibold">その他</button>
-                    </div>
-                </div>
+    // Firebaseの初期化
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
 
-                <!-- Product List -->
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="bg-white border rounded-lg overflow-hidden shadow-sm">
-                        <img src="https://placehold.co/300x200/e2e8f0/94a3b8?text=新潟産コシヒカリ" alt="商品画像" class="w-full h-32 object-cover">
-                        <div class="p-3">
-                            <h3 class="font-bold text-gray-800">新潟産コシヒカリ 5kg</h3>
-                            <p class="text-sm text-gray-500 line-through">¥2,500</p>
-                            <p class="text-lg font-bold text-green-600">¥2,300 <span class="text-sm font-normal text-gray-600">(会員価格)</span></p>
-                        </div>
-                    </div>
-                    <div class="bg-white border rounded-lg overflow-hidden shadow-sm">
-                        <img src="https://placehold.co/300x200/e2e8f0/94a3b8?text=旬の野菜セット" alt="商品画像" class="w-full h-32 object-cover">
-                        <div class="p-3">
-                            <h3 class="font-bold text-gray-800">旬の野菜セット(5種)</h3>
-                            <p class="text-sm text-gray-500 line-through">¥1,800</p>
-                            <p class="text-lg font-bold text-green-600">¥1,650 <span class="text-sm font-normal text-gray-600">(会員価格)</span></p>
-                        </div>
-                    </div>
-                    <div class="bg-white border rounded-lg overflow-hidden shadow-sm">
-                        <img src="https://placehold.co/300x200/e2e8f0/94a3b8?text=朝採れトマト" alt="商品画像" class="w-full h-32 object-cover">
-                        <div class="p-3">
-                            <h3 class="font-bold text-gray-800">朝採れトマト 1kg</h3>
-                            <p class="text-sm text-gray-500 line-through">¥900</p>
-                            <p class="text-lg font-bold text-green-600">¥800 <span class="text-sm font-normal text-gray-600">(会員価格)</span></p>
-                        </div>
-                    </div>
-                    <div class="bg-white border rounded-lg overflow-hidden shadow-sm">
-                        <img src="https://placehold.co/300x200/e2e8f0/94a3b8?text=手作り味噌" alt="商品画像" class="w-full h-32 object-cover">
-                        <div class="p-3">
-                            <h3 class="font-bold text-gray-800">特製 手作り味噌 500g</h3>
-                             <p class="text-sm text-gray-500 line-through">¥1,200</p>
-                            <p class="text-lg font-bold text-green-600">¥1,000 <span class="text-sm font-normal text-gray-600">(会員価格)</span></p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `,
-        mypage: `
-            <div class="space-y-6 animate-fade-in">
-                <h2 class="text-2xl font-bold text-gray-800">マイページ</h2>
-                <div class="bg-white rounded-lg border">
-                    <a href="#" class="flex items-center justify-between p-4 border-b hover:bg-gray-50">
-                        <div class="flex items-center space-x-3">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user-cog text-gray-500"><circle cx="18" cy="15" r="3"/><circle cx="9" cy="7" r="4"/><path d="M2 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="m21.7 16.4-.9-.3"/><path d="m15.2 13.9-.9-.3"/><path d="m15.2 16.1.9-.3"/><path d="m21.7 13.6.9-.3"/><path d="m19.6 18.7.4.8"/><path d="m16.8 12.3.4.8"/><path d="m19.6 11.3-.4.8"/><path d="m16.8 17.7-.4.8"/></svg>
-                            <span>会員情報の確認・変更</span>
-                        </div>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right text-gray-400"><path d="m9 18 6-6-6-6"/></svg>
-                    </a>
-                     <a href="#" class="flex items-center justify-between p-4 border-b hover:bg-gray-50">
-                        <div class="flex items-center space-x-3">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-history text-gray-500"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
-                            <span>購入履歴</span>
-                        </div>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right text-gray-400"><path d="m9 18 6-6-6-6"/></svg>
-                    </a>
-                     <a href="#" class="flex items-center justify-between p-4 border-b hover:bg-gray-50">
-                        <div class="flex items-center space-x-3">
-                           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-credit-card text-gray-500"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
-                            <span>お支払い方法</span>
-                        </div>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right text-gray-400"><path d="m9 18 6-6-6-6"/></svg>
-                    </a>
-                     <a href="#" class="flex items-center justify-between p-4 hover:bg-gray-50">
-                        <div class="flex items-center space-x-3">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-log-out text-gray-500"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
-                            <span>ログアウト</span>
-                        </div>
-                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right text-gray-400"><path d="m9 18 6-6-6-6"/></svg>
-                    </a>
-                </div>
-            </div>
-        `
-    };
+    // script.jsで使えるようにグローバル変数に設定
+    window.db = db;
+    window.auth = auth;
+    window.appId = appId;
+    window.signInAnonymously = signInAnonymously;
 
-    function navigate(page) {
-        // ページに応じてコンテンツを切り替え
-        if (page === 'membership') {
-            mainContent.innerHTML = pages.membership(currentUser);
-        } else {
-            mainContent.innerHTML = pages[page];
-        }
-
-        // ナビゲーションボタンのアクティブ状態を更新
-        navButtons.forEach(button => {
-            if (button.dataset.page === page) {
-                button.classList.add('text-green-600');
-            } else {
-                button.classList.remove('text-green-600');
-            }
-        });
-
-        // ページ内のインタラクティブ要素にイベントリスナーを設定
-        if (page === 'membership') {
-            const qrcodeContainer = document.getElementById('qrcode');
-            if (qrcodeContainer) {
-                qrcodeContainer.innerHTML = ''; // 既存のQRコードをクリア
-                new QRCode(qrcodeContainer, {
-                    text: currentUser.number, // 動的な会員番号をQRコードに反映
-                    width: 200,
-                    height: 200,
-                    colorDark : "#000000",
-                    colorLight : "#ffffff",
-                    correctLevel : QRCode.CorrectLevel.H
-                });
-            }
-        } else if (page === 'store') {
-            const tabButtons = mainContent.querySelectorAll('.tab-button');
-            tabButtons.forEach(tab => {
-                tab.addEventListener('click', () => {
-                    tabButtons.forEach(btn => btn.classList.remove('tab-active', 'text-gray-900'));
-                    tab.classList.add('tab-active', 'text-gray-900');
-                });
-            });
-        }
-    }
-
-    navButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            navigate(button.dataset.page);
-        });
-    });
-
-    // --- 初期化処理 ---
-    
-    // ページ読み込み時にユーザー情報を取得
-    currentUser = getOrGenerateUserData();
-    
-    // 最初に会員証ページを表示
-    navigate('membership');
-
-    // フェードインアニメーション用のスタイルを追加
-    const style = document.createElement('style');
-    style.innerHTML = `
-        @keyframes fade-in {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-in {
-            animation: fade-in 0.3s ease-out forwards;
-        }
-    `;
-    document.head.appendChild(style);
-
+    // script.jsを動的に読み込み
+    const script = document.createElement('script');
+    script.src = 'script.js';
+    document.body.appendChild(script);
 </script>
+
 </body>
 </html>
 
